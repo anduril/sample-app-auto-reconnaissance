@@ -44,12 +44,13 @@ class CacheManager:
         return self.track_task.get(entity_id)
 
     def handle_response(self, entity: Entity):
-        ontology_template = entity.ontology.template
-        mil_view_disposition = entity.mil_view.disposition
+        # Streamed entities may omit ontology or mil_view; skip rather than raise.
+        ontology_template = entity.ontology.template if entity.ontology else None
         if ontology_template == "TEMPLATE_ASSET":
             self.add_asset(entity)
         elif (
             ontology_template == "TEMPLATE_TRACK"
-            and mil_view_disposition != "DISPOSITION_FRIENDLY"
+            and entity.mil_view
+            and entity.mil_view.disposition != "DISPOSITION_FRIENDLY"
         ):
             self.add_track(entity)
